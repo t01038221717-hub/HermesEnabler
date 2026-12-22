@@ -551,13 +551,12 @@ static NSString *HFSEnableAllHermesFacesImpl(void) {
             return @"We couldn’t load your watch faces. Make sure your Apple Watch is paired, then open the Watch app on your iPhone and try again.";
         }
 
+        // watchOS 26.x: only Faubourg Party, with the watchOS 26.6.1
+        // CFBundleIdentifier of NTKHermes2025FaceBundle.bundle.
         NSArray<NSDictionary *> *faces = @[
-            @{@"uuid": kHFSHermes2026UUID,
-              @"name": @"Hermès – Fathom and Wonder (2026)",
-              @"json": @"{\"bundle id\":\"com.apple.NTKHermes2026FaceBundle\",\"analytics id\":\"hermes2026\",\"face type\":\"bundle\",\"forMigration\":true,\"version\":4}"},
             @{@"uuid": kHFSHermes2025UUID,
               @"name": @"Hermès – Faubourg Party (2025)",
-              @"json": @"{\"bundle id\":\"com.apple.NTKHermes2025FaceBundle\",\"analytics id\":\"hermes2025\",\"face type\":\"bundle\",\"forMigration\":true,\"version\":4}"},
+              @"json": @"{\"bundle id\":\"com.apple.Hermes2025Face\",\"analytics id\":\"hermes2025\",\"face type\":\"bundle\",\"forMigration\":true,\"version\":4}"},
         ];
         // Selecting either injected Hermès face crashes ClockFace on non-Hermès
         // hardware. NTKFaceViewController -_homeScreenClockViewClass uses the
@@ -633,7 +632,9 @@ static NSString *HFSEnableAllHermesFacesImpl(void) {
                 HFSLog(@"add %@ seq=%ld facejson=%d", uuid, seq, w1);
                 [added addObject:f];
                 manifestDirty = YES;
-            } else if (![[NSFileManager defaultManager] fileExistsAtPath:fjsonPath]) {
+            } else {
+                // Always refresh face.json so an existing entry gets the
+                // watchOS 26 bundle id.
                 mkdir(fdir.fileSystemRepresentation, 0755);
                 HFSWriteFile(fjsonPath, [f[@"json"] dataUsingEncoding:NSUTF8StringEncoding]);
             }
