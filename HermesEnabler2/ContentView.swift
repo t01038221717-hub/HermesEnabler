@@ -2,10 +2,24 @@ import SwiftUI
 
 struct ContentView: View {
     var body: some View {
-        if WatchBuildSupport.isCurrentBuildSupported {
-            SupportedContentView()
-        } else {
-            ContinueOnPhoneView()
+        NavigationStack {
+            List {
+                Section("Diagnostics") {
+                    NavigationLink {
+                        HermesRadialDiagnosticsView()
+                    } label: {
+                        Label("Radial Diagnostics", systemImage: "magnifyingglass")
+                    }
+                }
+                Section("HermesEnabler") {
+                    if WatchBuildSupport.isCurrentBuildSupported {
+                        SupportedContentView()
+                    } else {
+                        ContinueOnPhoneView()
+                    }
+                }
+            }
+            .navigationTitle("HermesEnabler")
         }
     }
 }
@@ -15,7 +29,7 @@ private struct SupportedContentView: View {
     @State private var model = ContentModel()
 
     var body: some View {
-        NavigationStack {
+        Group {
             if !model.hasBackup {
                 BackupView(model: model)
             } else {
@@ -45,7 +59,6 @@ private struct SupportedContentView: View {
                             .foregroundStyle(.secondary)
                     }
                 }
-                .navigationTitle("HermesEnabler")
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button {
