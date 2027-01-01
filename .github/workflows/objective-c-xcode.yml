@@ -40,3 +40,13 @@ jobs:
             -destination 'generic/platform=watchOS' \
             CODE_SIGNING_ALLOWED=NO \
             build
+          - name: Upload Built App
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: HermesEnabler-Build
+          path: |
+            ~/Library/Developer/Xcode/DerivedData/**/Build/Products/Debug-watchos/*.app
+            ~/Library/Developer/Xcode/DerivedData/**/Build/Products/Debug-iphoneos/*.app
+          if-no-files-found: error
+
