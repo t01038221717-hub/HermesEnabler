@@ -4,9 +4,6 @@ on:
   push:
     branches:
       - watchOS-26.x
-  pull_request:
-    branches:
-      - watchOS-26.x
   workflow_dispatch:
 
 jobs:
@@ -23,30 +20,13 @@ jobs:
           xcodebuild -version
           xcode-select -p
 
-      - name: List Xcode Installations
-        run: |
-          ls /Applications | grep Xcode || true
-
       - name: Show Project Schemes
         run: |
-          xcodebuild -list -project HermesEnabler2.xcodeproj
+          xcodebuild -list \
+            -project HermesEnabler2.xcodeproj
 
       - name: Build Watch App
         run: |
           xcodebuild \
             -project HermesEnabler2.xcodeproj \
-            -scheme HermesEnabler2 \
-            -configuration Debug \
-            -destination 'generic/platform=watchOS' \
-            CODE_SIGNING_ALLOWED=NO \
-            build
-          - name: Upload Built App
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: HermesEnabler-Build
-          path: |
-            ~/Library/Developer/Xcode/DerivedData/**/Build/Products/Debug-watchos/*.app
-            ~/Library/Developer/Xcode/DerivedData/**/Build/Products/Debug-iphoneos/*.app
-          if-no-files-found: error
-
+            -scheme
